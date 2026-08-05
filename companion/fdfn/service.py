@@ -127,6 +127,7 @@ class CompanionService:
             "ytDlpVersion": engine_version(),
             "ffmpegVersion": ffmpeg_version(),
             "jsRuntimeVersion": js_runtime_version(),
+            "companionPath": str(Path(_entry_command()[-1]).resolve()),
             "downloadDir": config["download_dir"],
             "dataDir": str(DATA_DIR),
         }

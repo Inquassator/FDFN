@@ -20,7 +20,9 @@ class VersionConsistencyTests(unittest.TestCase):
         self.assertIsNotNone(match)
         self.assertEqual(manifest["version_name"], COMPANION_VERSION)
         self.assertEqual(match.group(1), COMPANION_VERSION)
-        self.assertTrue(COMPANION_VERSION.startswith(f"{manifest['version']}-"))
+        public_version = COMPANION_VERSION.split("-", 1)[0]
+        manifest_parts = manifest["version"].split(".")
+        self.assertEqual(".".join(manifest_parts[:3]), public_version)
 
 
 if __name__ == "__main__":

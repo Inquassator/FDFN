@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "minimum_chrome_version": "102",
   "name": "FDFN — Fast Download From Net",
-  "version": "0.5.0",
-  "version_name": "0.5.0-beta.1",
+  "version": "0.5.0.2",
+  "version_name": "0.5.0-beta.2",
   "description": "Локальный open-source загрузчик видео и аудио на базе yt-dlp.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAl4eREFDvoFCaFzu8zBxxlZUcfDtZ16Bq2R+MeIfN+j34/6xyu36YGy/EJglwfsRMQt1KQnM3ueD3kAiQqc8WGuX9KrI5Dv6VlR4trMIfP81UdjEJfSp1ofDS1m+l0M61bFpULDbRdRxwncYBzK03jAYWorONdcN+zjPnmO0IwsiT9TCIns/IYReS8H+avbckIxZYAlc097Db6O2HFOT0GiI8jrjkFs9epzLTOvLk1G8rWRCDRhsYOHpK/qzu1fygDQYEik0jtcthmnvWh+pOeIF7vzgxNn+kz7jJX/qro5kpsrMe0jsCw8Wm6lhCo0ltrO866wNk3kT2Oh6YMq/DgwIDAQAB",
   "homepage_url": "https://github.com/Inquassator/FDFN",
@@ -34,5 +34,5 @@
     "alarms"
   ],
   "optional_permissions": ["cookies"],
-  "optional_host_permissions": ["http://*/*", "https://*/*"]
+  "optional_host_permissions": ["*://*/*"]
 }

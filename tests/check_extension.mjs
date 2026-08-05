@@ -40,6 +40,14 @@ const constants = read("extension", "shared", "constants.js");
 if (!constants.includes(`EXTENSION_ID = "${extensionId}"`)) {
   throw new Error(`constants.js does not match key-derived ID ${extensionId}`);
 }
+if (
+  constants.includes('"*://') &&
+  !manifest.optional_host_permissions?.includes("*://*/*")
+) {
+  throw new Error(
+    "Wildcard-scheme runtime requests require *://*/* in optional_host_permissions"
+  );
+}
 const nativeManifest = JSON.parse(read("installer", "com.fdfn.companion.json"));
 if (!nativeManifest.allowed_origins?.includes(`chrome-extension://${extensionId}/`)) {
   throw new Error(`Native host does not allow key-derived ID ${extensionId}`);
@@ -77,6 +85,11 @@ for (const forbidden of ["127.0.0.1", "X-FDFN-Token", "fdfn-dev-token"]) {
 const popupSource = read("extension", "popup", "popup.js");
 if (/permissions\.request\([^)]*["']https?:\/\/\*\/\*/s.test(popupSource)) {
   throw new Error("Cookie settings must not request all-site access");
+}
+
+const serviceWorkerSource = read("extension", "background", "service-worker.js");
+if (!serviceWorkerSource.includes("pageButtonSyncQueue")) {
+  throw new Error("Dynamic content script registration must remain serialized");
 }
 
 console.log(`extension policy ok; stable ID ${extensionId}`);

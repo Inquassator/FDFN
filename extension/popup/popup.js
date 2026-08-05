@@ -22,6 +22,7 @@ const els = {
   formats: $("formats"),
   progressSection: $("progressSection"),
   progressText: $("progressText"),
+  progressState: $("progressState"),
   progressFill: $("progressFill"),
   progressDetail: $("progressDetail"),
   btnCancel: $("btnCancel"),
@@ -35,6 +36,7 @@ const els = {
   autoFetchInput: $("autoFetchInput"),
   saveModeInput: $("saveModeInput"),
   downloadDirPath: $("downloadDirPath"),
+  companionPathText: $("companionPathText"),
   versionsText: $("versionsText"),
 };
 
@@ -42,6 +44,28 @@ let currentUrl = "";
 let currentJobId = null;
 let pollToken = 0;
 let companionOnline = false;
+
+const JOB_STATUS = {
+  queued: "В очереди",
+  starting: "Подготовка",
+  downloading: "Скачивание",
+  processing: "Обработка",
+  finished: "Готово",
+  error: "Ошибка",
+  cancelled: "Отменено",
+};
+
+function statusLabel(status) {
+  return JOB_STATUS[status] || status || "Ожидание";
+}
+
+function setCompanionStatus(text, online) {
+  const dot = document.createElement("span");
+  dot.className = "status-dot";
+  dot.setAttribute("aria-hidden", "true");
+  els.status.replaceChildren(dot, document.createTextNode(text));
+  els.status.className = `status ${online ? "online" : "offline"}`;
+}
 
 async function send(type, payload) {
   const response = await chrome.runtime.sendMessage({ type, payload });
@@ -142,11 +166,12 @@ async function refreshHealth() {
   try {
     const health = await send(MSG.COMPANION_HEALTH);
     companionOnline = true;
-    els.status.textContent = "● готово";
-    els.status.className = "status online";
+    setCompanionStatus("готов", true);
     els.setupNotice.classList.add("hidden");
     els.downloadDirPath.textContent = health.downloadDir || "—";
     els.downloadDirPath.title = health.downloadDir || "";
+    els.companionPathText.textContent = health.companionPath || "неизвестно";
+    els.companionPathText.title = health.companionPath || "";
     els.versionsText.textContent = [
       `Companion ${health.companionVersion || "?"}`,
       `yt-dlp ${health.ytDlpVersion || "не найден"}`,
@@ -157,10 +182,10 @@ async function refreshHealth() {
     return health;
   } catch (error) {
     companionOnline = false;
-    els.status.textContent = "● не установлен";
-    els.status.className = "status offline";
+    setCompanionStatus("не подключён", false);
     els.setupNotice.classList.remove("hidden");
     setDownloadButtons(false);
+    els.companionPathText.textContent = "Companion недоступен";
     els.versionsText.textContent = "Companion недоступен";
     return null;
   }
@@ -299,7 +324,13 @@ async function pollJob(id) {
       const job = await send(MSG.COMPANION_JOB, { id });
       const percent = Math.max(0, Math.min(100, Number(job.percent) || 0));
       els.progressFill.style.width = `${percent}%`;
-      els.progressText.textContent = `${job.status} · ${percent.toFixed(0)}%`;
+      els.progressFill.parentElement.setAttribute("aria-valuenow", String(Math.round(percent)));
+      els.progressText.textContent =
+        job.status === "finished"
+          ? job.basename || job.title || "Файл сохранён"
+          : `${statusLabel(job.status)} · ${percent.toFixed(0)}%`;
+      els.progressState.textContent = statusLabel(job.status);
+      els.progressState.className = `task-state state-${job.status}`;
       els.progressDetail.textContent = jobDetail(job);
       if (["finished", "error", "cancelled"].includes(job.status)) {
         currentJobId = null;
@@ -321,10 +352,17 @@ async function startDownload(options = {}) {
   showError();
   if (!companionOnline) return;
   els.progressFill.style.width = "0%";
-  els.progressText.textContent = "Создаю задачу…";
+  els.progressText.textContent = options.audioOnly ? "Добавляю аудио в очередь…" : "Добавляю видео в очередь…";
+  els.progressState.textContent = "Подготовка";
+  els.progressState.className = "task-state state-starting";
   els.progressSection.classList.remove("hidden");
+  els.progressSection.classList.remove("is-queuing");
+  requestAnimationFrame(() => els.progressSection.classList.add("is-queuing"));
   try {
     const job = await send(MSG.COMPANION_DOWNLOAD, { url: currentUrl, ...options });
+    els.progressText.textContent = "Задание принято Companion";
+    els.progressState.textContent = "В очереди";
+    els.progressState.className = "task-state state-queued";
     await refreshJobs();
     pollJob(job.id);
   } catch (error) {
@@ -342,7 +380,10 @@ function renderJob(job) {
   title.textContent = job.title || job.basename || "Загрузка";
   const detail = document.createElement("div");
   detail.className = "muted small";
-  detail.textContent = `${job.status} · ${Math.round(Number(job.percent) || 0)}%`;
+  const percent = Math.round(Number(job.percent) || 0);
+  detail.textContent = job.status === "finished"
+    ? "Готово · файл сохранён"
+    : `${statusLabel(job.status)} · ${percent}%`;
   copy.append(title, detail);
   const actions = document.createElement("div");
   actions.className = "job-actions";
@@ -379,8 +420,8 @@ async function refreshJobs() {
     els.jobs.replaceChildren();
     if (!result.jobs?.length) {
       const empty = document.createElement("div");
-      empty.className = "muted";
-      empty.textContent = "История пуста";
+      empty.className = "empty-state";
+      empty.textContent = "Здесь появятся загруженные файлы";
       els.jobs.append(empty);
       return;
     }
@@ -400,7 +441,8 @@ els.btnInfo.addEventListener("click", () => findFormats());
 els.btnCancel.addEventListener("click", async () => {
   if (!currentJobId) return;
   await send(MSG.COMPANION_CANCEL, { id: currentJobId });
-  els.progressText.textContent = "Отмена…";
+  els.progressText.textContent = "Отменяю загрузку…";
+  els.progressState.textContent = "Отмена";
 });
 $("btnRefreshJobs").addEventListener("click", refreshJobs);
 $("btnClearHistory").addEventListener("click", async () => {
@@ -423,14 +465,17 @@ $("btnPickFolder").addEventListener("click", async () => {
   }
 });
 $("btnPageAccess").addEventListener("click", async () => {
-  const granted = await chrome.permissions.request({ origins: FAB_ORIGINS });
-  if (granted) {
-    els.fabInput.checked = true;
-    await send(MSG.SAVE_SETTINGS, { showPageButton: true });
-    await send(MSG.SYNC_PAGE_BUTTON);
-    setHint("Быстрые кнопки включены");
-  } else {
-    setHint("Доступ к сайтам не выдан");
+  try {
+    const granted = await chrome.permissions.request({ origins: FAB_ORIGINS });
+    if (granted) {
+      els.fabInput.checked = true;
+      await send(MSG.SAVE_SETTINGS, { showPageButton: true });
+      setHint("Быстрые кнопки включены");
+    } else {
+      setHint("Доступ к сайтам не выдан");
+    }
+  } catch (error) {
+    showError(error);
   }
 });
 $("btnResetFab").addEventListener("click", async () => {
@@ -454,7 +499,8 @@ for (const id of ["btnOpenSetup", "btnOpenSetupTop"]) {
 }
 
 (async function init() {
-  $("version").textContent = chrome.runtime.getManifest().version;
+  const manifest = chrome.runtime.getManifest();
+  $("version").textContent = manifest.version_name || manifest.version;
   showError();
   const settings = await loadSettings();
   await refreshTab();
@@ -463,6 +509,6 @@ for (const id of ["btnOpenSetup", "btnOpenSetupTop"]) {
   if (health && settings.autoFetchFormats !== false && /^https?:\/\//i.test(currentUrl)) {
     await findFormats({ silent: true });
   } else if (health) {
-    setHint("Можно скачать best сразу или получить список форматов");
+    setHint("Можно скачать сразу или выбрать качество вручную");
   }
 })().catch(showError);

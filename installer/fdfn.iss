@@ -1,5 +1,5 @@
 #define MyAppName "FDFN Companion"
-#define MyAppVersion "0.5.0-beta.1"
+#define MyAppVersion "0.5.0-beta.2"
 #define MyAppPublisher "FDFN contributors"
 #define MyAppURL "https://github.com/Inquassator/FDFN"
 #define MyAppExeName "FDFNCompanion.exe"
@@ -28,7 +28,7 @@ InfoBeforeFile=..\THIRD_PARTY_NOTICES.md
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\{#MyAppExeName}
-VersionInfoVersion=0.5.0.0
+VersionInfoVersion=0.5.0.2
 VersionInfoDescription=FDFN Companion Installer
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoCopyright=MIT License

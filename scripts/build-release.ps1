@@ -7,9 +7,13 @@ Set-Location $ProjectRoot
 
 $Iscc = Get-Command iscc.exe -ErrorAction SilentlyContinue
 $IsccPath = if ($Iscc) { $Iscc.Source } else { $null }
-if (-not $Iscc) {
-  $Default = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-  if (Test-Path -LiteralPath $Default) { $IsccPath = $Default }
+if (-not $IsccPath) {
+  $Candidates = @(
+    "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+    "C:\Program Files\Inno Setup 6\ISCC.exe"
+    (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe")
+  )
+  $IsccPath = $Candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 }
 if (-not $IsccPath) { throw "Inno Setup 6 (ISCC.exe) is not installed" }
 & $IsccPath installer\fdfn.iss

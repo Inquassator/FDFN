@@ -54,17 +54,21 @@ $("btnTest").addEventListener("click", async () => {
 });
 
 $("btnPageAccess").addEventListener("click", async () => {
-  const granted = await chrome.permissions.request({ origins: FAB_ORIGINS });
-  if (!granted) {
-    setStatus("status3", "Доступ не выдан — popup продолжит работать без кнопок.", "err");
-    return;
+  try {
+    const granted = await chrome.permissions.request({ origins: FAB_ORIGINS });
+    if (!granted) {
+      setStatus("status3", "Доступ не выдан — popup продолжит работать без кнопок.", "err");
+      return;
+    }
+    await send(MSG.SAVE_SETTINGS, {
+      showPageButton: true,
+      onboardingComplete: true,
+    });
+    await send(MSG.SYNC_PAGE_BUTTON);
+    setStatus("status3", "Быстрые кнопки включены ✓", "ok");
+  } catch (error) {
+    setStatus("status3", error.message || String(error), "err");
   }
-  await send(MSG.SAVE_SETTINGS, {
-    showPageButton: true,
-    onboardingComplete: true,
-  });
-  await send(MSG.SYNC_PAGE_BUTTON);
-  setStatus("status3", "Быстрые кнопки включены ✓", "ok");
 });
 
 $("btnClose").addEventListener("click", async () => {

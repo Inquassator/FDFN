@@ -277,6 +277,67 @@ function iconAudio() {
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
 }
 
+function animateQueuedDownload(audioOnly) {
+  const source = document.getElementById(audioOnly ? "fdfn-audio" : "fdfn-dl");
+  if (!source || !document.documentElement) return;
+
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const target = document.createElement("div");
+  target.className = "fdfn-queue-target";
+  target.setAttribute("aria-hidden", "true");
+  target.innerHTML = iconDownload();
+  document.documentElement.appendChild(target);
+
+  if (reducedMotion || typeof target.animate !== "function") {
+    target.classList.add("fdfn-landed");
+    setTimeout(() => target.remove(), 900);
+    return;
+  }
+
+  const sourceRect = source.getBoundingClientRect();
+  const flight = document.createElement("div");
+  flight.className = "fdfn-download-flight";
+  flight.setAttribute("aria-hidden", "true");
+  flight.innerHTML = `
+    <span class="fdfn-download-flight__icon">${audioOnly ? iconAudio() : iconDownload()}</span>
+    <span>${audioOnly ? "Аудио" : "Видео"}</span>
+  `;
+  flight.style.left = `${sourceRect.left + sourceRect.width / 2}px`;
+  flight.style.top = `${sourceRect.top + sourceRect.height / 2}px`;
+  document.documentElement.appendChild(flight);
+
+  const targetRect = target.getBoundingClientRect();
+  const deltaX = targetRect.left + targetRect.width / 2 - (sourceRect.left + sourceRect.width / 2);
+  const deltaY = targetRect.top + targetRect.height / 2 - (sourceRect.top + sourceRect.height / 2);
+  const midwayX = deltaX * 0.56;
+  const midwayY = deltaY * 0.32 - 28;
+
+  const flightAnimation = flight.animate(
+    [
+      { transform: "translate(-50%, -50%) scale(.72)", opacity: 0 },
+      { transform: "translate(-50%, -50%) scale(1)", opacity: 1, offset: 0.14 },
+      {
+        transform: `translate(calc(-50% + ${midwayX}px), calc(-50% + ${midwayY}px)) scale(.88)`,
+        opacity: 1,
+        offset: 0.58,
+      },
+      {
+        transform: `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px)) scale(.3)`,
+        opacity: 0.15,
+      },
+    ],
+    { duration: 720, easing: "cubic-bezier(.2,.75,.2,1)", fill: "forwards" }
+  );
+
+  flightAnimation.finished
+    .catch(() => {})
+    .finally(() => {
+      flight.remove();
+      target.classList.add("fdfn-landed");
+      setTimeout(() => target.remove(), 900);
+    });
+}
+
 function friendlyErr(msg) {
   const s = String(msg || "");
   if (/empty media response|logged-in|cookiefile|login required/i.test(s)) {
@@ -434,8 +495,8 @@ function ensureRoot() {
       <div class="fdfn-toast" id="fdfn-toast" role="status"></div>
       <div class="fdfn-chip" id="fdfn-chip" title="Перетащи · текущий ролик"></div>
       <div class="fdfn-stack">
-        <button type="button" class="fdfn-btn" id="fdfn-dl" title="FDFN: скачать видео (best)">${iconDownload()}</button>
-        <button type="button" class="fdfn-btn secondary" id="fdfn-audio" title="FDFN: только аудио">${iconAudio()}</button>
+        <button type="button" class="fdfn-btn" id="fdfn-dl" data-label="Скачать видео" aria-label="FDFN: скачать видео в лучшем качестве" title="FDFN: скачать видео">${iconDownload()}</button>
+        <button type="button" class="fdfn-btn secondary" id="fdfn-audio" data-label="Только аудио" aria-label="FDFN: скачать только аудио" title="FDFN: только аудио">${iconAudio()}</button>
       </div>
     </div>
   `;
@@ -583,6 +644,8 @@ async function quickDownloadResolved(url, audioOnly) {
       audioOnly,
     });
     if (!job?.id) throw new Error("Нет id задачи");
+    animateQueuedDownload(audioOnly);
+    showToast("Добавлено в очередь", "ok");
     await pollJob(job.id);
   } catch (err) {
     setButtonsBusy(false);
