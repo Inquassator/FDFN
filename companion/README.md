@@ -1,42 +1,22 @@
 # FDFN Companion
 
-Локальный helper для расширения FDFN. Использует [yt-dlp](https://github.com/yt-dlp/yt-dlp).
+The Companion is FDFN's trusted local process. Chrome or Edge starts it through
+Native Messaging, so it does not listen on a TCP port. Each browser request uses
+a short-lived host process; downloads run in a separate bounded queue worker.
 
-## Запуск (Windows)
+Release builds contain their own yt-dlp, FFmpeg, ffprobe, and Deno executables.
+Runtime configuration, queue history, temporary cookies, and logs live in
+`%LOCALAPPDATA%\FDFN`.
 
-Двойной клик:
+## Source-mode checks
 
-```
-start-companion.bat
-```
-
-Или вручную:
-
-```bat
-pip install -r requirements.txt
-python server.py
+```powershell
+python -m pip install -r requirements.txt
+python fdfn_native_host.py --version
 ```
 
-Сервер слушает **только** `http://127.0.0.1:8765`.
+`python fdfn_native_host.py` without flags expects Chrome's length-prefixed
+Native Messaging protocol on stdin; it is not an interactive CLI.
 
-## Конфиг
-
-При первом запуске создаётся `config.json` (см. `config.example.json`).
-
-| Поле | Описание |
-|------|----------|
-| `port` | Порт (по умолчанию 8765) |
-| `token` | Секрет для заголовка `X-FDFN-Token` (тот же в настройках расширения) |
-| `download_dir` | Куда класть файлы |
-| `cookies_from_browser` | `chrome` / `edge` / `off` — cookies профиля для Instagram |
-
-## API
-
-- `GET /health`
-- `POST /info` — `{ "url": "...", "cookies": "optional" }`
-- `POST /download` — `{ "url", "format_id?", "audio_only?", "cookies?" }`
-- `GET /jobs/{id}`
-
-## ffmpeg (рекомендуется)
-
-Для склейки video+audio и извлечения mp3 поставьте [ffmpeg](https://ffmpeg.org/) и добавьте в PATH.
+Development-only overrides are `FDFN_DATA_DIR`, `FDFN_YTDLP`, `FDFN_FFMPEG`,
+and `FDFN_DENO`. They are not required by installed users.

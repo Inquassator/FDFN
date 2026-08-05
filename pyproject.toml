@@ -1,0 +1,14 @@
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = ["build", "dist", "release", "vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "S"]
+ignore = [
+  "S603",
+  "S607"
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]

@@ -1,10 +1,10 @@
-# Companion local config (may contain token)
+# Companion local config and private runtime data
 companion/config.json
 companion/.cookies/
+companion/.test-data/
 
-# Downloads
-downloads/*
-!downloads/.gitkeep
+# Legacy/source-mode downloads (installed builds use the user's chosen folder)
+downloads/
 
 # Local screenshots / test captures
 photo_*.jpg
@@ -15,12 +15,16 @@ __pycache__/
 .venv/
 venv/
 *.egg-info/
+.ruff_cache/
 
 # Build and release artifacts
 build/
 dist/
 release/
+vendor/
 installer/output/
+work/
+.playwright-cli/
 *.sqlite
 *.sqlite3
 *.db

@@ -16,15 +16,26 @@
         </div>
       </div>
       <div id="companionStatus" class="status offline" title="Статус Companion">
-        ● offline
+        ● проверка…
       </div>
     </header>
 
-    <section class="card">
-      <div class="label">Текущая страница</div>
-      <div id="pageTitle" class="page-title">—</div>
-      <div id="pageUrl" class="page-url">—</div>
-      <div id="autoHint" class="hint muted">Форматы подгрузятся сами…</div>
+    <section id="setupNotice" class="card setup-notice hidden">
+      <strong>Нужен FDFN Companion</strong>
+      <p class="muted">Он локально запускает yt-dlp и сохраняет файлы.</p>
+      <button id="btnOpenSetupTop" class="btn primary" type="button">
+        Открыть мастер установки
+      </button>
+    </section>
+
+    <section class="card media-card">
+      <img id="thumbnail" class="thumbnail hidden" alt="Превью видео" />
+      <div class="media-copy">
+        <div class="label">Текущая страница</div>
+        <div id="pageTitle" class="page-title">—</div>
+        <div id="pageUrl" class="page-url">—</div>
+        <div id="autoHint" class="hint muted">Проверяю страницу…</div>
+      </div>
     </section>
 
     <section class="actions">
@@ -32,7 +43,7 @@
         Скачать best
       </button>
       <button id="btnAudio" class="btn secondary" type="button" disabled>
-        Аудио
+        MP3
       </button>
     </section>
 
@@ -50,80 +61,101 @@
     </section>
 
     <section id="progressSection" class="card hidden">
-      <div class="label">Загрузка</div>
-      <div id="progressText" class="muted">—</div>
-      <div class="progress-bar">
-        <div id="progressFill" class="progress-fill"></div>
+      <div class="formats-head">
+        <div class="label">Текущая загрузка</div>
+        <button id="btnCancel" class="linkish danger" type="button">отменить</button>
       </div>
+      <div id="progressText" class="muted">—</div>
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
       <div id="progressDetail" class="muted small"></div>
     </section>
 
-    <section id="errorBox" class="error hidden"></section>
+    <section id="errorBox" class="error hidden">
+      <div id="errorSummary"></div>
+      <details id="errorDetailsWrap" class="hidden">
+        <summary>Технические подробности</summary>
+        <pre id="errorDetails"></pre>
+      </details>
+    </section>
+
+    <section class="card history-card">
+      <div class="formats-head">
+        <div class="label">Последние загрузки</div>
+        <button id="btnRefreshJobs" class="linkish" type="button">обновить</button>
+      </div>
+      <div id="jobs" class="jobs"><div class="muted">История пуста</div></div>
+      <div class="row tight">
+        <button id="btnOpenDownloads" class="btn secondary" type="button">
+          Открыть папку
+        </button>
+        <button id="btnClearHistory" class="btn ghost" type="button">
+          Очистить историю
+        </button>
+      </div>
+    </section>
 
     <section class="card settings">
       <details>
         <summary>Настройки</summary>
         <label class="field">
-          <span>Порт Companion</span>
-          <input id="portInput" type="number" min="1" max="65535" />
+          <span>Cookies для закрытых видео</span>
+          <select id="cookieModeInput">
+            <option value="off">Не использовать</option>
+            <option value="social">Только социальные сети</option>
+            <option value="current">Текущий сайт</option>
+          </select>
         </label>
-        <label class="field">
-          <span>Токен</span>
-          <input id="tokenInput" type="text" autocomplete="off" />
-        </label>
-        <label class="check">
-          <input id="cookiesInput" type="checkbox" />
-          <span>Всегда передавать cookies (для IG / приватных)</span>
-        </label>
+        <p class="hint muted">
+          Доступ запрашивается отдельно и только после сохранения настройки.
+        </p>
         <label class="check">
           <input id="fabInput" type="checkbox" />
-          <span>Кнопка на странице (перетаскивается за чип ⠿)</span>
+          <span>Быстрые кнопки на поддерживаемых сайтах</span>
         </label>
-        <button id="btnResetFab" class="btn secondary" type="button">
-          Сбросить позицию кнопки
-        </button>
+        <div class="row tight">
+          <button id="btnPageAccess" class="btn secondary" type="button">
+            Разрешить кнопки на сайтах
+          </button>
+          <button id="btnResetFab" class="btn ghost" type="button">Сбросить позицию</button>
+        </div>
         <label class="check">
           <input id="autoFetchInput" type="checkbox" />
-          <span>Автоматически искать форматы при открытии</span>
+          <span>Автоматически получать форматы</span>
         </label>
         <label class="field">
           <span>Куда сохранять</span>
           <select id="saveModeInput">
             <option value="fixed">Всегда в выбранную папку</option>
-            <option value="ask">Каждый раз «Сохранить как…»</option>
+            <option value="ask">Спрашивать папку перед загрузкой</option>
           </select>
         </label>
         <div class="field">
-          <span>Папка загрузок (companion)</span>
+          <span>Папка Companion</span>
           <div id="downloadDirPath" class="path-box">—</div>
-          <div class="row tight">
-            <button id="btnPickFolder" class="btn secondary" type="button">
-              Выбрать папку…
-            </button>
-          </div>
+          <button id="btnPickFolder" class="btn secondary" type="button">
+            Выбрать постоянную папку
+          </button>
         </div>
-        <p class="hint muted" id="downloadDirHint">
-          Список форматов в popup не трогаем. Папку выбираешь один раз — дальше
-          всё качается туда (режим «Всегда в выбранную папку»).
-        </p>
-        <button id="btnProvision" class="btn secondary" type="button">
-          Скачать companion + yt-dlp на ПК
-        </button>
-        <button id="btnOpenSetup" class="btn secondary" type="button">
-          Мастер установки / мост
-        </button>
-        <button id="btnEnsure" class="btn secondary" type="button">
-          Запустить companion сейчас
-        </button>
-        <button id="btnSaveSettings" class="btn secondary" type="button">
-          Сохранить
+        <label class="check">
+          <span id="versionsText" class="muted">Версии: —</span>
+        </label>
+        <div class="row tight">
+          <button id="btnUpdateEngine" class="btn secondary" type="button">
+            Обновить yt-dlp
+          </button>
+          <button id="btnOpenSetup" class="btn ghost" type="button">
+            Мастер установки
+          </button>
+        </div>
+        <button id="btnSaveSettings" class="btn primary" type="button">
+          Сохранить настройки
         </button>
       </details>
     </section>
 
     <footer class="footer">
-      <span>v<span id="version">0.4.0</span></span>
-      <span class="muted">open-source · localhost only</span>
+      <span>Extension v<span id="version">0.5.0</span></span>
+      <span class="muted">local · open source</span>
     </footer>
 
     <script type="module" src="popup.js"></script>

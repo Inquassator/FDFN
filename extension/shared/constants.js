@@ -1,22 +1,13 @@
-/** Shared defaults for FDFN extension */
+/** Shared constants for the FDFN MV3 extension. */
 
 export const DEFAULT_SETTINGS = {
-  companionPort: 8765,
-  companionToken: "fdfn-dev-token-change-me",
-  sendCookies: true,
-  preferAudio: false,
+  cookieMode: "off", // off | social | current
   showPageButton: true,
   autoFetchFormats: true,
-  // floating button position (px); null = default right side
+  saveMode: "fixed", // fixed | ask
   fabLeft: null,
   fabTop: null,
-  /**
-   * ask  — после скачивания открыть «Сохранить как…» (проводник)
-   * fixed — всегда в выбранную папку companion, без диалога
-   */
-  saveMode: "fixed",
-  setupProvisioned: false,
-  nativeHostReady: false,
+  onboardingComplete: false,
 };
 
 export const MSG = {
@@ -27,22 +18,49 @@ export const MSG = {
   COMPANION_INFO: "COMPANION_INFO",
   COMPANION_DOWNLOAD: "COMPANION_DOWNLOAD",
   COMPANION_JOB: "COMPANION_JOB",
-  GET_PAGE_MEDIA: "GET_PAGE_MEDIA",
+  COMPANION_JOBS: "COMPANION_JOBS",
+  COMPANION_CANCEL: "COMPANION_CANCEL",
+  COMPANION_RETRY: "COMPANION_RETRY",
+  CLEAR_HISTORY: "CLEAR_HISTORY",
   QUICK_DOWNLOAD: "QUICK_DOWNLOAD",
-  DELIVER_FILE: "DELIVER_FILE",
   PICK_FOLDER: "PICK_FOLDER",
-  GET_DOWNLOAD_DIR: "GET_DOWNLOAD_DIR",
-  PROVISION_SETUP: "PROVISION_SETUP",
-  ENSURE_COMPANION: "ENSURE_COMPANION",
+  OPEN_DOWNLOADS: "OPEN_DOWNLOADS",
+  UPDATE_ENGINE: "UPDATE_ENGINE",
+  REQUEST_PAGE_ACCESS: "REQUEST_PAGE_ACCESS",
+  SYNC_PAGE_BUTTON: "SYNC_PAGE_BUTTON",
   OPEN_SETUP: "OPEN_SETUP",
 };
 
-/** Must match com.fdfn.companion.json "name" and registry key */
 export const NATIVE_HOST = "com.fdfn.companion";
+export const PROTOCOL_VERSION = 1;
+export const EXTENSION_ID = "ceaoelobapgnjjghgfahidbnjldnandh";
+export const PROJECT_URL = "https://github.com/Inquassator/FDFN";
+export const RELEASES_URL = `${PROJECT_URL}/releases/latest`;
 
-/** Hosts where the floating download button is shown */
+export const FAB_ORIGINS = [
+  "*://*.instagram.com/*",
+  "*://*.youtube.com/*",
+  "*://youtu.be/*",
+  "*://*.tiktok.com/*",
+  "*://*.vk.com/*",
+  "*://*.vk.ru/*",
+  "*://*.x.com/*",
+  "*://*.twitter.com/*",
+  "*://*.vimeo.com/*",
+  "*://*.reddit.com/*"
+];
+
+export const COOKIE_SOCIAL_ORIGINS = [
+  "https://*.instagram.com/*",
+  "https://*.facebook.com/*",
+  "https://*.threads.net/*",
+  "https://*.tiktok.com/*",
+  "https://*.x.com/*",
+  "https://*.twitter.com/*"
+];
+
 export const FAB_HOST_RE =
   /(^|\.)(instagram\.com|youtube\.com|youtu\.be|tiktok\.com|vk\.com|vk\.ru|x\.com|twitter\.com|vimeo\.com|reddit\.com)$/i;
 
 export const SOCIAL_COOKIE_HOST_RE =
-  /(^|\.)(instagram\.com|cdninstagram\.com|tiktok\.com|facebook\.com|threads\.net|x\.com|twitter\.com)$/i;
+  /(^|\.)(instagram\.com|facebook\.com|threads\.net|tiktok\.com|x\.com|twitter\.com)$/i;

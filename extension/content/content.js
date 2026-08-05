@@ -1,16 +1,13 @@
 /**
  * FDFN content script:
- * - DOM media scan (fallback)
  * - Floating download button (draggable) on major platforms
  * - Instagram Reels: resolve CURRENT reel from DOM (scroll-safe)
  */
 
 const MSG = {
-  GET_PAGE_MEDIA: "GET_PAGE_MEDIA",
   QUICK_DOWNLOAD: "QUICK_DOWNLOAD",
   COMPANION_JOB: "COMPANION_JOB",
   GET_SETTINGS: "GET_SETTINGS",
-  DELIVER_FILE: "DELIVER_FILE",
 };
 
 const FAB_HOST_RE =
@@ -24,31 +21,7 @@ let trackTimer = null;
 let historyHooked = false;
 let dragState = null;
 let dragMoved = false;
-
-function collectMedia() {
-  const items = [];
-  const seen = new Set();
-
-  function add(url, kind, el) {
-    if (!url || url.startsWith("blob:") || url.startsWith("data:")) return;
-    if (seen.has(url)) return;
-    seen.add(url);
-    items.push({
-      url,
-      kind,
-      type: el?.tagName?.toLowerCase() || "unknown",
-    });
-  }
-
-  document.querySelectorAll("video, audio").forEach((el) => {
-    add(el.currentSrc || el.src, el.tagName.toLowerCase(), el);
-    el.querySelectorAll("source").forEach((s) => {
-      add(s.src, el.tagName.toLowerCase(), el);
-    });
-  });
-
-  return items;
-}
+let trackDebounce = null;
 
 function hostMatches() {
   try {
@@ -306,16 +279,14 @@ function iconAudio() {
 
 function friendlyErr(msg) {
   const s = String(msg || "");
-  if (/Could not copy Chrome cookie database/i.test(s)) {
-    return "Обнови companion (0.2.3): больше не копируем cookie DB Chrome";
+  if (/empty media response|logged-in|cookiefile|login required/i.test(s)) {
+    return "Нужна сессия сайта — включите cookies в настройках FDFN";
   }
-  if (/empty media response|cookies-from-browser|logged-in|cookiefile/i.test(s)) {
-    return "IG без сессии. Залогинься в Instagram, cookies вкл. в FDFN";
+  if (/Companion.*не установлен|native messaging host/i.test(s)) {
+    return "Установите FDFN Companion через мастер настройки";
   }
-  if (/Companion|offline|start-companion/i.test(s)) {
-    return "Companion offline — start-companion.bat";
-  }
-  return s.length > 160 ? s.slice(0, 157) + "…" : s;
+  if (/Выбор папки отменён/i.test(s)) return "Сохранение отменено";
+  return s.length > 120 ? s.slice(0, 117) + "…" : s;
 }
 
 /* ---------------- position / drag ---------------- */
@@ -550,22 +521,16 @@ async function pollJob(id) {
         const name =
           job.basename ||
           (job.filename ? job.filename.split(/[/\\]/).pop() : "файл");
-        try {
-          const delivered = await send(MSG.DELIVER_FILE, job);
-          if (delivered?.mode === "ask") {
-            showToast("Проводник: выбери куда сохранить", "busy");
-          } else {
-            showToast(delivered?.message || `Готово: ${name}`, "ok");
-          }
-        } catch {
-          showToast(`Готово: ${name}`, "ok");
-        }
+        showToast(`Готово: ${name}`, "ok");
         return;
       }
-      if (job.status === "error") {
+      if (job.status === "error" || job.status === "cancelled") {
         stopPoll();
         setButtonsBusy(false);
-        showToast(friendlyErr(job.error || "Ошибка загрузки"), "err");
+        showToast(
+          friendlyErr(job.error || job.message || "Загрузка остановлена"),
+          "err"
+        );
         return;
       }
       showToast(`Скачиваю… ${pct.toFixed(0)}%`, "busy");
@@ -656,6 +621,14 @@ function trackCurrentMedia() {
   }
 }
 
+function scheduleTrack(delay = 80) {
+  if (trackDebounce) clearTimeout(trackDebounce);
+  trackDebounce = setTimeout(() => {
+    trackDebounce = null;
+    trackCurrentMedia();
+  }, delay);
+}
+
 function syncFabVisibility(enabled) {
   if (!enabled || !hostMatches()) {
     document.getElementById(ROOT_ID)?.remove();
@@ -669,7 +642,7 @@ function syncFabVisibility(enabled) {
   updateIgClass();
   trackCurrentMedia();
   if (!trackTimer) {
-    trackTimer = setInterval(trackCurrentMedia, 350);
+    trackTimer = setInterval(trackCurrentMedia, 1000);
   }
 }
 
@@ -690,7 +663,7 @@ function hookSpaNavigation() {
   historyHooked = true;
 
   const notify = () => {
-    queueMicrotask(() => trackCurrentMedia());
+    scheduleTrack(0);
   };
 
   const wrap = (type) => {
@@ -707,23 +680,21 @@ function hookSpaNavigation() {
   window.addEventListener("popstate", notify);
   window.addEventListener("hashchange", notify);
 
-  window.addEventListener("scroll", () => trackCurrentMedia(), {
+  window.addEventListener("scroll", () => scheduleTrack(80), {
     passive: true,
     capture: true,
   });
   document.addEventListener(
     "wheel",
     () => {
-      setTimeout(trackCurrentMedia, 80);
-      setTimeout(trackCurrentMedia, 250);
+      scheduleTrack(100);
     },
     { passive: true, capture: true }
   );
   document.addEventListener(
     "touchend",
     () => {
-      setTimeout(trackCurrentMedia, 100);
-      setTimeout(trackCurrentMedia, 350);
+      scheduleTrack(120);
     },
     { passive: true, capture: true }
   );
@@ -731,14 +702,12 @@ function hookSpaNavigation() {
   document.addEventListener(
     "play",
     (e) => {
-      if (e.target?.tagName === "VIDEO") trackCurrentMedia();
+      if (e.target?.tagName === "VIDEO") scheduleTrack(0);
     },
     true
   );
 
-  const mo = new MutationObserver(() => {
-    trackCurrentMedia();
-  });
+  const mo = new MutationObserver(() => scheduleTrack(120));
   const startMo = () => {
     if (document.body) {
       mo.observe(document.body, {
@@ -755,8 +724,7 @@ function hookSpaNavigation() {
   try {
     if (window.navigation?.addEventListener) {
       window.navigation.addEventListener("navigate", () => {
-        setTimeout(trackCurrentMedia, 50);
-        setTimeout(trackCurrentMedia, 300);
+        scheduleTrack(80);
       });
     }
   } catch {
@@ -772,10 +740,6 @@ function hookSpaNavigation() {
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type === MSG.GET_PAGE_MEDIA) {
-    sendResponse({ media: collectMedia() });
-    return true;
-  }
   if (message?.type === "GET_RESOLVED_URL") {
     sendResponse({ url: resolveDownloadUrl() });
     return true;

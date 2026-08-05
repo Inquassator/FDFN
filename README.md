@@ -1,143 +1,95 @@
 # FDFN — Fast Download From Net
 
-Open-source загрузчик **видео и аудио** для Chrome / Edge.
+Локальный open-source загрузчик видео и аудио для Chrome и Edge на Windows.
+Расширение даёт удобный интерфейс, а установленный на компьютере Companion
+запускает [yt-dlp](https://github.com/yt-dlp/yt-dlp), FFmpeg и Deno.
 
-**FDFN = расширение браузера + локальный Companion (yt-dlp)**  
-Работает с **YouTube, Instagram, TikTok** и 1000+ сайтами через [yt-dlp](https://github.com/yt-dlp/yt-dlp).  
-Никаких чужих облаков: companion слушает только `127.0.0.1` на твоём ПК.
+[English README](README.en.md) · [Установка](docs/INSTALL.md) ·
+[Решение проблем](docs/TROUBLESHOOTING.md) · [Приватность](PRIVACY.md) ·
+[Чек-лист релиза](docs/RELEASE.md) · [Настройка GitHub](docs/GITHUB_SETUP.md)
 
-> Для личного использования. DRM (Netflix и т.п.) не обходим.  
-> См. [docs/LEGAL.md](docs/LEGAL.md).
+> Проект находится в beta. Он не обходит DRM. Скачивайте только тот контент,
+> который вы вправе сохранять; подробнее — в [правовой памятке](docs/LEGAL.md).
 
----
+## Что уже умеет
 
-## Что нужно
+- скачать лучшее видео или MP3 в два клика;
+- показать доступные форматы, разрешение и примерный размер;
+- работать с YouTube, Instagram, TikTok и другими сайтами, которые поддерживает
+  yt-dlp;
+- сохранять очередь и историю после закрытия браузера;
+- отменять и повторять загрузки;
+- спрашивать папку каждый раз или использовать постоянную;
+- использовать cookies только после отдельного согласия пользователя;
+- обновлять yt-dlp из настроек.
 
-1. **Chrome** или **Edge**
-2. **Python 3.10+** ([скачать](https://www.python.org/downloads/), галочка *Add to PATH*)
-3. (Желательно) **ffmpeg** в PATH — для склейки дорожек и mp3
+Все файлы идут напрямую с исходного сайта в выбранную локальную папку. У FDFN
+нет облачного сервера, аккаунта, аналитики или открытого localhost-порта.
 
----
+## Установка для пользователя
 
-## Установка за 2 шага
+1. Скачайте `FDFN-Extension.zip` и `FDFN-Setup.exe` из
+   [последнего релиза](https://github.com/Inquassator/FDFN/releases/latest).
+2. Запустите `FDFN-Setup.exe`. Python, FFmpeg и ручная настройка не нужны.
+3. Распакуйте `FDFN-Extension.zip`, откройте `chrome://extensions` или
+   `edge://extensions`, включите режим разработчика и нажмите
+   **«Загрузить распакованное расширение»**.
+4. Откройте FDFN и нажмите **«Проверить Companion»**.
 
-### 1. Запусти Companion
+Пока расширение не опубликовано в Chrome Web Store / Edge Add-ons, третий шаг
+нельзя убрать средствами обычного open-source установщика. Полная инструкция,
+проверка SHA-256 и обновление описаны в [docs/INSTALL.md](docs/INSTALL.md).
 
-Папка `companion` → двойной клик:
+## Разрешения без сюрпризов
 
-```
-start-companion.bat
-```
+При установке FDFN не получает доступ ко всем страницам и cookies.
 
-Должно появиться что-то вроде:
-
-```
-FDFN Companion
-http://127.0.0.1:8765
-token: fdfn-dev-token-change-me
-```
-
-Окно **не закрывай**, пока качаешь.
-
-### 2. Поставь расширение
-
-1. Открой `chrome://extensions` (или `edge://extensions`)
-2. Включи **Режим разработчика**
-3. **Загрузить распакованное расширение**
-4. Укажи папку:
-
-```
-...\FDFN\extension
-```
-
-5. На иконке FDFN статус должен стать **● online**
-
-Токен в настройках popup по умолчанию совпадает с `companion/config.json`.
-
----
-
-## Как качать
-
-### Быстрый способ (Instagram / YouTube / TikTok)
-
-На странице справа — синяя кнопка **↓** (FDFN):
-
-1. Открой reel / видео
-2. Жми **↓** — качает best  
-   Нижняя кнопка — только аудио
-3. Тост справа покажет прогресс; файл в `downloads/`
-
-### Через popup
-
-1. Открой ролик → иконка **FDFN**
-2. Форматы **подгружаются сами** (не нужно жать «Обновить»)
-3. Сразу можно **Скачать best** / **Аудио**, либо выбрать формат из списка
-
-Cookies для Instagram — **cookie-файл из расширения** (не копируем cookie DB Chrome, пока браузер открыт).
-
-### Куда сохранять
-В popup → Настройки:
-- **Выбрать папку…** — проводник Windows, путь запоминается
-- **Всегда в выбранную папку** — без лишних вопросов
-- **Каждый раз «Сохранить как…»** — диалог на каждый файл
-
-Список форматов в popup **как был**.
-
-### Companion: установка + автозапуск с расширением
-
-1. При **первой установке** — мастер + файлы в `Загрузки\FDFN-companion`.
-2. **Один раз:** `install-native-host.bat` (нужен Python 3) — мост Native Messaging.
-3. Дальше companion **сам поднимается**, когда живёт расширение (Chrome / popup).  
-   **Не** при входе в Windows.
-
-Подробности: [docs/AUTO_START.md](docs/AUTO_START.md).
-
-Кнопка на странице **перетаскивается**; при скачивании **не уезжает**.
-
----
+| Разрешение | Зачем |
+|---|---|
+| `activeTab` | Взять URL вкладки после нажатия на значок FDFN |
+| `nativeMessaging` | Обратиться к локальному Companion без сетевого порта |
+| `storage` | Сохранить настройки интерфейса |
+| `alarms`, `notifications` | Следить за очередью и сообщить о завершении |
+| Доступ к поддерживаемым сайтам | Опциональные плавающие кнопки на странице |
+| `cookies` | Опционально для приватного контента; по умолчанию выключено |
 
 ## Структура
 
-```
+```text
 FDFN/
-  extension/     ← браузерное расширение (Load unpacked)
-  companion/     ← локальный Python + yt-dlp
-  downloads/     ← готовые файлы
-  docs/          ← архитектура, legal, supported
+├─ extension/          расширение Manifest V3
+├─ companion/          Native Messaging host и очередь загрузок
+├─ installer/          per-user установщик Windows (Inno Setup)
+├─ scripts/            проверяемая сборка релиза
+├─ tests/              unit- и policy-тесты
+├─ docs/               установка, архитектура и ограничения
+└─ .github/workflows/  проверки и сборка релиза по тегу
 ```
 
----
+Архитектура и границы доверия описаны в
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Обновить yt-dlp
+## Запуск тестов и сборка
 
-Площадки часто меняются. Если что-то перестало качаться:
-
-```bat
-pip install -U yt-dlp
+```powershell
+python -m pip install -r companion/requirements-dev.txt
+python -m unittest discover -s tests -p "test_*.py" -v
+ruff check companion tests
+node tests/check_extension.mjs
 ```
 
-Потом снова `start-companion.bat`.
+Сборка Windows-релиза:
 
----
+```powershell
+.\scripts\build-release.ps1
+```
 
-## Безопасность
+Нужны Python 3.12 и Inno Setup 6. Скрипт проверяет SHA-256 скачанных runtime-
+компонентов. Для разработки без готового установщика см.
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
-- Companion **только** на localhost
-- Запросы с токеном `X-FDFN-Token`
-- Не принимаются произвольные shell-команды — только URL + format
-- Cookies — только если ты сам включил опцию
+## Лицензии
 
----
-
-## Roadmap
-
-- [x] 0.1 — extension + companion + YouTube/IG/TikTok через yt-dlp
-- [ ] Детекция медиа в DOM/сети без companion
-- [ ] HLS-сборка в расширении
-- [ ] Side panel, история, Firefox
-
----
-
-## Лицензия
-
-[MIT](LICENSE)
+Код FDFN распространяется по [MIT](LICENSE). Собираемые рядом yt-dlp, FFmpeg,
+Deno, Python и PyInstaller сохраняют собственные лицензии; см.
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

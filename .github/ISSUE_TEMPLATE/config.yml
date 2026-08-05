@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/Inquassator/FDFN/security/advisories/new
+    about: Report cookie, local-file, or code-execution issues privately.

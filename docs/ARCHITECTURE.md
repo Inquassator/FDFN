@@ -2,33 +2,53 @@
 
 ## Компоненты
 
-1. **Browser extension (MV3)** — UI, URL текущей вкладки, статус companion, (позже) детекция медиа в DOM/сети.
-2. **Companion** — локальный HTTP API на `127.0.0.1`, вызывает [yt-dlp](https://github.com/yt-dlp/yt-dlp).
-3. **downloads/** — папка загрузок по умолчанию (рядом с проектом).
+1. **Popup и setup (MV3)** — настройки, выбор формата, очередь и onboarding.
+2. **Service worker** — единственная точка общения расширения с Companion,
+   выдача опциональных разрешений и уведомления.
+3. **Content script** — только плавающие кнопки на сайтах, которым пользователь
+   отдельно разрешил доступ.
+4. **Native host** — короткоживущий процесс со framed JSON-протоколом.
+5. **Queue worker** — один отдельный процесс yt-dlp за раз; состояние хранится в
+   SQLite и переживает закрытие браузера.
 
-## Поток «скачать с YouTube / IG / TikTok»
-
+```text
+Popup / page button
+        │ chrome.runtime message
+        ▼
+MV3 service worker
+        │ chrome.runtime.sendNativeMessage
+        ▼
+FDFNCompanion.exe ─── config + jobs.sqlite3 (%LOCALAPPDATA%\FDFN)
+        │
+        └── detached single queue worker
+                ├── yt-dlp.exe
+                ├── deno.exe (YouTube JS challenges)
+                └── ffmpeg.exe / ffprobe.exe
+                         │
+                         ▼
+                  выбранная папка
 ```
-Popup → service worker → GET/POST http://127.0.0.1:8765
-                              ↓
-                         yt-dlp extract / download
-                              ↓
-                         файл в downloads/
-```
 
-## API companion
+## Native Messaging protocol
 
-| Метод | Путь | Описание |
-|-------|------|----------|
-| GET | `/health` | Жив ли сервер, версия yt-dlp |
-| POST | `/info` | Метаданные и список форматов |
-| POST | `/download` | Старт загрузки |
-| GET | `/jobs/{id}` | Статус / прогресс |
+Chrome запускает executable из manifest `com.fdfn.companion`. Сообщение — JSON,
+перед которым идёт 32-битная длина. Запрос имеет форму
+`{"action":"health","payload":{}}`; ответ — `{"ok":true,"result":{...}}` или
+`{"ok":false,"error":"..."}`. Текущая версия протокола — `1`.
 
-Заголовок: `X-FDFN-Token: <token>`
+Основные actions: `health`, `info`, `download`, `job`, `jobs`, `cancel`, `retry`,
+`clear_history`, `pick_folder`, `open_downloads`, `update_engine`.
 
-## Безопасность
+## Границы доверия
 
-- Bind только `127.0.0.1`
-- Shared secret token
-- Не принимаем произвольные shell-команды — только URL + format_id
+- native host разрешает подключение только стабильному ID FDFN;
+- веб-страница не может напрямую вызвать Companion;
+- обязательного доступа к сайтам и cookies у расширения нет;
+- URL принимаются только по HTTP(S), без credentials, приватных IP, localhost и
+  внутренних DNS-имён;
+- `format_id` валидируется и аргументы передаются subprocess без shell;
+- cookies существуют во временном Netscape-файле только локально и удаляются
+  после задачи;
+- ни HTTP API, ни CORS, ни общий секрет в исходниках больше не нужны.
+
+Детали и порядок сообщения об уязвимостях: [../SECURITY.md](../SECURITY.md).

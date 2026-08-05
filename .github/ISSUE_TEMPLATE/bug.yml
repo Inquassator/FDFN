@@ -1,0 +1,43 @@
+name: Bug report
+description: Report a reproducible FDFN problem (no private data)
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Do not paste cookies, private URLs, database files, or unredacted local
+        paths. Security issues belong in a private security advisory.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: FDFN extension, Companion, yt-dlp, browser, and Windows versions.
+      placeholder: Extension 0.5.0; Companion 0.5.0-beta.1; Chrome ...; Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Use a public test URL when possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Redacted error details
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed cookies, private URLs, usernames, and personal paths.
+          required: true

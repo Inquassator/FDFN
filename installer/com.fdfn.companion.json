@@ -1,0 +1,9 @@
+{
+  "name": "com.fdfn.companion",
+  "description": "FDFN local yt-dlp companion",
+  "path": "FDFNCompanion.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://ceaoelobapgnjjghgfahidbnjldnandh/"
+  ]
+}

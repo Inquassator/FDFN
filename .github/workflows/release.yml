@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing v* tag to build
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  windows-release:
+    if: startsWith(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, 'v')
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Test source
+        shell: pwsh
+        run: |
+          python -m pip install -r companion/requirements-dev.txt -r companion/requirements-build.txt
+          python -m unittest discover -s tests -p "test_*.py" -v
+          ruff check companion tests
+          ruff format --check companion tests
+          node tests/check_extension.mjs
+          node --experimental-default-type=module --check extension/background/service-worker.js
+          node --experimental-default-type=module --check extension/popup/popup.js
+          node --experimental-default-type=module --check extension/setup/setup.js
+          node --check extension/content/content.js
+      - name: Download verified runtime dependencies
+        shell: pwsh
+        run: ./scripts/download-runtime.ps1
+      - name: Build companion
+        shell: pwsh
+        run: ./scripts/build-companion.ps1 -SkipRuntimeDownload
+      - name: Build extension archive
+        shell: pwsh
+        run: ./scripts/build-extension.ps1
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          & $iscc installer\fdfn.iss
+          Copy-Item installer\output\FDFN-Setup.exe release\FDFN-Setup.exe
+          Get-FileHash release\FDFN-Setup.exe, release\FDFN-Extension.zip -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $([IO.Path]::GetFileName($_.Path))" } |
+            Set-Content release\SHA256SUMS.txt -Encoding ascii
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          prerelease: ${{ contains(env.RELEASE_TAG, '-') }}
+          generate_release_notes: true
+          files: |
+            release/FDFN-Setup.exe
+            release/FDFN-Extension.zip
+            release/SHA256SUMS.txt
