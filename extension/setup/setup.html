@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FDFN — установка</title>
+    <link rel="stylesheet" href="setup.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="logo">F</div>
+        <div>
+          <h1>FDFN — быстрый старт</h1>
+          <p class="sub">
+            Расширение = пульт. Companion = движок на ПК. Один раз настроим мост —
+            дальше companion будет <strong>стартовать сам</strong>, когда работает
+            расширение (не при включении Windows).
+          </p>
+        </div>
+      </header>
+
+      <section class="card" id="step1">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h2>Скачать companion на компьютер</h2>
+          <p>
+            В папку <code>Загрузки\FDFN-companion</code> попадут server.py, bat,
+            yt-dlp и установщик моста.
+          </p>
+          <button type="button" class="btn primary" id="btnDownload">
+            Скачать файлы
+          </button>
+          <p class="status" id="status1"></p>
+        </div>
+      </section>
+
+      <section class="card" id="step2">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h2>Установить мост (один раз)</h2>
+          <p>
+            Нужен <strong>Python 3</strong> в PATH. Скачай и
+            <strong>запусти</strong> установщик — он:
+          </p>
+          <ul>
+            <li>скопирует companion в <code>%LOCALAPPDATA%\FDFN</code></li>
+            <li>поставит yt-dlp через pip</li>
+            <li>зарегистрирует Native Messaging для Chrome/Edge</li>
+          </ul>
+          <p class="muted">
+            ID расширения (подставится в установщик):
+            <code id="extId">…</code>
+          </p>
+          <button type="button" class="btn primary" id="btnInstallHost">
+            Скачать install-native-host.bat
+          </button>
+          <p class="status" id="status2">
+            После скачивания — двойной клик по bat, дождись «OK», закрой окно.
+          </p>
+        </div>
+      </section>
+
+      <section class="card" id="step3">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h2>Проверить автозапуск</h2>
+          <p>
+            Нажми кнопку — расширение попросит мост поднять companion (если он
+            ещё не online).
+          </p>
+          <button type="button" class="btn primary" id="btnTest">
+            Запустить / проверить companion
+          </button>
+          <p class="status" id="status3"></p>
+        </div>
+      </section>
+
+      <section class="card tip">
+        <h2>Как это работает</h2>
+        <ol>
+          <li>Ты открываешь Chrome → живёт service worker расширения.</li>
+          <li>
+            Расширение через <em>Native Messaging</em> шепчет маленькому
+            host-скрипту: «убедись, что companion на :8765 запущен».
+          </li>
+          <li>Host при необходимости стартует <code>server.py</code> в фоне.</li>
+          <li>
+            Кнопка на IG/YouTube ходит только на
+            <code>127.0.0.1</code> — наружу ничего не утекает.
+          </li>
+        </ol>
+        <p class="muted">
+          Автозагрузка Windows <strong>не</strong> используется. Companion гаснет,
+          когда ты его закрыл/убил процесс; при следующем «пробуждении» расширения
+          он снова поднимется.
+        </p>
+      </section>
+
+      <footer>
+        <button type="button" class="btn secondary" id="btnClose">
+          Готово — можно качать
+        </button>
+      </footer>
+    </div>
+    <script type="module" src="setup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+# Companion local config (may contain token)
+companion/config.json
+companion/.cookies/
+
+# Downloads
+downloads/*
+!downloads/.gitkeep
+
+# Local screenshots / test captures
+photo_*.jpg
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Build and release artifacts
+build/
+dist/
+release/
+installer/output/
+*.sqlite
+*.sqlite3
+*.db
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

@@ -1,0 +1,204 @@
+/* FDFN floating action button — layout-stable (toast does not shift buttons) */
+#fdfn-root {
+  all: initial;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  position: fixed;
+  right: 14px;
+  top: 42%;
+  transform: translateY(-50%);
+  z-index: 2147483646;
+  pointer-events: none;
+  touch-action: none;
+}
+
+#fdfn-root.fdfn-placed {
+  right: auto;
+  transform: none;
+}
+
+#fdfn-root.fdfn-dragging {
+  opacity: 0.92;
+  cursor: grabbing;
+}
+
+#fdfn-root * {
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+/* Anchor panel: fixed width so toast never reflows buttons */
+#fdfn-root .fdfn-panel {
+  position: relative;
+  pointer-events: none;
+  width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+#fdfn-root .fdfn-stack {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 48px;
+  flex-shrink: 0;
+}
+
+#fdfn-root .fdfn-btn {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  /* no transform transition — avoids “jump” on click */
+  transition: box-shadow 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
+  padding: 0;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+#fdfn-root .fdfn-btn:hover:not(:disabled) {
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.55);
+  filter: brightness(1.06);
+}
+
+#fdfn-root .fdfn-btn:active:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+#fdfn-root .fdfn-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+  filter: none;
+}
+
+#fdfn-root .fdfn-btn.secondary {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  background: linear-gradient(145deg, #334155, #1e293b);
+}
+
+#fdfn-root .fdfn-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+#fdfn-root .fdfn-btn.secondary svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Toast floats LEFT of the panel — never pushes buttons down/sideways */
+#fdfn-root .fdfn-toast {
+  pointer-events: none;
+  position: absolute;
+  right: calc(100% + 10px);
+  bottom: 8px;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #e2e8f0;
+  font-size: 12px;
+  line-height: 1.35;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  word-break: break-word;
+  text-align: left;
+}
+
+#fdfn-root .fdfn-toast.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+#fdfn-root .fdfn-toast.ok {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+#fdfn-root .fdfn-toast.err {
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+#fdfn-root .fdfn-toast.busy {
+  border-color: rgba(59, 130, 246, 0.45);
+}
+
+#fdfn-root .fdfn-chip {
+  pointer-events: auto;
+  width: 48px;
+  max-width: 48px;
+  padding: 4px 2px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #cbd5e1;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color 0.2s ease, color 0.2s ease;
+  cursor: grab;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+#fdfn-root .fdfn-chip::before {
+  content: "⠿";
+  display: block;
+  opacity: 0.55;
+  font-size: 10px;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+#fdfn-root .fdfn-chip:active,
+#fdfn-root.fdfn-dragging .fdfn-chip {
+  cursor: grabbing;
+}
+
+#fdfn-root .fdfn-chip.flash {
+  border-color: rgba(59, 130, 246, 0.8);
+  color: #93c5fd;
+}
+
+#fdfn-root.fdfn-busy .fdfn-btn {
+  /* keep geometry identical while downloading */
+  transform: none !important;
+}
+
+html.fdfn-ig-reels #fdfn-root:not(.fdfn-placed) {
+  right: 10px;
+  top: 55%;
+}
+
+@media print {
+  #fdfn-root {
+    display: none !important;
+  }
+}

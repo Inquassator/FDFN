@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FDFN</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <span class="logo">F</span>
+        <div>
+          <h1>FDFN</h1>
+          <p class="tagline">Fast Download From Net</p>
+        </div>
+      </div>
+      <div id="companionStatus" class="status offline" title="Статус Companion">
+        ● offline
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="label">Текущая страница</div>
+      <div id="pageTitle" class="page-title">—</div>
+      <div id="pageUrl" class="page-url">—</div>
+      <div id="autoHint" class="hint muted">Форматы подгрузятся сами…</div>
+    </section>
+
+    <section class="actions">
+      <button id="btnBest" class="btn primary" type="button" disabled>
+        Скачать best
+      </button>
+      <button id="btnAudio" class="btn secondary" type="button" disabled>
+        Аудио
+      </button>
+    </section>
+
+    <section id="meta" class="card hidden">
+      <div id="videoTitle" class="video-title"></div>
+      <div id="videoMeta" class="muted"></div>
+    </section>
+
+    <section id="formatsSection" class="card hidden">
+      <div class="formats-head">
+        <div class="label">Форматы</div>
+        <button id="btnInfo" class="linkish" type="button">обновить</button>
+      </div>
+      <div id="formats" class="formats"></div>
+    </section>
+
+    <section id="progressSection" class="card hidden">
+      <div class="label">Загрузка</div>
+      <div id="progressText" class="muted">—</div>
+      <div class="progress-bar">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <div id="progressDetail" class="muted small"></div>
+    </section>
+
+    <section id="errorBox" class="error hidden"></section>
+
+    <section class="card settings">
+      <details>
+        <summary>Настройки</summary>
+        <label class="field">
+          <span>Порт Companion</span>
+          <input id="portInput" type="number" min="1" max="65535" />
+        </label>
+        <label class="field">
+          <span>Токен</span>
+          <input id="tokenInput" type="text" autocomplete="off" />
+        </label>
+        <label class="check">
+          <input id="cookiesInput" type="checkbox" />
+          <span>Всегда передавать cookies (для IG / приватных)</span>
+        </label>
+        <label class="check">
+          <input id="fabInput" type="checkbox" />
+          <span>Кнопка на странице (перетаскивается за чип ⠿)</span>
+        </label>
+        <button id="btnResetFab" class="btn secondary" type="button">
+          Сбросить позицию кнопки
+        </button>
+        <label class="check">
+          <input id="autoFetchInput" type="checkbox" />
+          <span>Автоматически искать форматы при открытии</span>
+        </label>
+        <label class="field">
+          <span>Куда сохранять</span>
+          <select id="saveModeInput">
+            <option value="fixed">Всегда в выбранную папку</option>
+            <option value="ask">Каждый раз «Сохранить как…»</option>
+          </select>
+        </label>
+        <div class="field">
+          <span>Папка загрузок (companion)</span>
+          <div id="downloadDirPath" class="path-box">—</div>
+          <div class="row tight">
+            <button id="btnPickFolder" class="btn secondary" type="button">
+              Выбрать папку…
+            </button>
+          </div>
+        </div>
+        <p class="hint muted" id="downloadDirHint">
+          Список форматов в popup не трогаем. Папку выбираешь один раз — дальше
+          всё качается туда (режим «Всегда в выбранную папку»).
+        </p>
+        <button id="btnProvision" class="btn secondary" type="button">
+          Скачать companion + yt-dlp на ПК
+        </button>
+        <button id="btnOpenSetup" class="btn secondary" type="button">
+          Мастер установки / мост
+        </button>
+        <button id="btnEnsure" class="btn secondary" type="button">
+          Запустить companion сейчас
+        </button>
+        <button id="btnSaveSettings" class="btn secondary" type="button">
+          Сохранить
+        </button>
+      </details>
+    </section>
+
+    <footer class="footer">
+      <span>v<span id="version">0.4.0</span></span>
+      <span class="muted">open-source · localhost only</span>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
