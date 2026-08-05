@@ -7,155 +7,189 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header class="header">
+    <header class="topbar">
       <div class="brand">
-        <span class="logo">F</span>
-        <div>
+        <span class="logo" aria-hidden="true">F</span>
+        <div class="brand-copy">
           <h1>FDFN</h1>
-          <p class="tagline">Fast Download From Net</p>
+          <p>Скачивание без лишних шагов</p>
         </div>
       </div>
       <div id="companionStatus" class="status offline" title="Статус Companion">
-        ● проверка…
+        <span class="status-dot" aria-hidden="true"></span>
+        проверка…
       </div>
     </header>
 
-    <section id="setupNotice" class="card setup-notice hidden">
-      <strong>Нужен FDFN Companion</strong>
-      <p class="muted">Он локально запускает yt-dlp и сохраняет файлы.</p>
-      <button id="btnOpenSetupTop" class="btn primary" type="button">
-        Открыть мастер установки
-      </button>
-    </section>
-
-    <section class="card media-card">
-      <img id="thumbnail" class="thumbnail hidden" alt="Превью видео" />
-      <div class="media-copy">
-        <div class="label">Текущая страница</div>
-        <div id="pageTitle" class="page-title">—</div>
-        <div id="pageUrl" class="page-url">—</div>
-        <div id="autoHint" class="hint muted">Проверяю страницу…</div>
-      </div>
-    </section>
-
-    <section class="actions">
-      <button id="btnBest" class="btn primary" type="button" disabled>
-        Скачать best
-      </button>
-      <button id="btnAudio" class="btn secondary" type="button" disabled>
-        MP3
-      </button>
-    </section>
-
-    <section id="meta" class="card hidden">
-      <div id="videoTitle" class="video-title"></div>
-      <div id="videoMeta" class="muted"></div>
-    </section>
-
-    <section id="formatsSection" class="card hidden">
-      <div class="formats-head">
-        <div class="label">Форматы</div>
-        <button id="btnInfo" class="linkish" type="button">обновить</button>
-      </div>
-      <div id="formats" class="formats"></div>
-    </section>
-
-    <section id="progressSection" class="card hidden">
-      <div class="formats-head">
-        <div class="label">Текущая загрузка</div>
-        <button id="btnCancel" class="linkish danger" type="button">отменить</button>
-      </div>
-      <div id="progressText" class="muted">—</div>
-      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
-      <div id="progressDetail" class="muted small"></div>
-    </section>
-
-    <section id="errorBox" class="error hidden">
-      <div id="errorSummary"></div>
-      <details id="errorDetailsWrap" class="hidden">
-        <summary>Технические подробности</summary>
-        <pre id="errorDetails"></pre>
-      </details>
-    </section>
-
-    <section class="card history-card">
-      <div class="formats-head">
-        <div class="label">Последние загрузки</div>
-        <button id="btnRefreshJobs" class="linkish" type="button">обновить</button>
-      </div>
-      <div id="jobs" class="jobs"><div class="muted">История пуста</div></div>
-      <div class="row tight">
-        <button id="btnOpenDownloads" class="btn secondary" type="button">
-          Открыть папку
-        </button>
-        <button id="btnClearHistory" class="btn ghost" type="button">
-          Очистить историю
-        </button>
-      </div>
-    </section>
-
-    <section class="card settings">
-      <details>
-        <summary>Настройки</summary>
-        <label class="field">
-          <span>Cookies для закрытых видео</span>
-          <select id="cookieModeInput">
-            <option value="off">Не использовать</option>
-            <option value="social">Только социальные сети</option>
-            <option value="current">Текущий сайт</option>
-          </select>
-        </label>
-        <p class="hint muted">
-          Доступ запрашивается отдельно и только после сохранения настройки.
-        </p>
-        <label class="check">
-          <input id="fabInput" type="checkbox" />
-          <span>Быстрые кнопки на поддерживаемых сайтах</span>
-        </label>
-        <div class="row tight">
-          <button id="btnPageAccess" class="btn secondary" type="button">
-            Разрешить кнопки на сайтах
-          </button>
-          <button id="btnResetFab" class="btn ghost" type="button">Сбросить позицию</button>
-        </div>
-        <label class="check">
-          <input id="autoFetchInput" type="checkbox" />
-          <span>Автоматически получать форматы</span>
-        </label>
-        <label class="field">
-          <span>Куда сохранять</span>
-          <select id="saveModeInput">
-            <option value="fixed">Всегда в выбранную папку</option>
-            <option value="ask">Спрашивать папку перед загрузкой</option>
-          </select>
-        </label>
-        <div class="field">
-          <span>Папка Companion</span>
-          <div id="downloadDirPath" class="path-box">—</div>
-          <button id="btnPickFolder" class="btn secondary" type="button">
-            Выбрать постоянную папку
+    <main>
+      <section id="setupNotice" class="card setup-notice hidden">
+        <div class="notice-icon" aria-hidden="true">!</div>
+        <div class="notice-copy">
+          <strong>Companion не подключён</strong>
+          <p>Он запускает yt-dlp на компьютере и сохраняет файлы.</p>
+          <button id="btnOpenSetupTop" class="btn primary compact" type="button">
+            Настроить Companion
           </button>
         </div>
-        <label class="check">
-          <span id="versionsText" class="muted">Версии: —</span>
-        </label>
-        <div class="row tight">
-          <button id="btnUpdateEngine" class="btn secondary" type="button">
-            Обновить yt-dlp
+      </section>
+
+      <section class="card media-card">
+        <div class="media-overview">
+          <div class="thumbnail-wrap">
+            <div class="thumbnail-placeholder" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m9 7 8 5-8 5Z" /></svg>
+            </div>
+            <img id="thumbnail" class="thumbnail hidden" alt="Превью видео" />
+          </div>
+          <div class="media-copy">
+            <div class="eyebrow">Текущая страница</div>
+            <div id="pageTitle" class="page-title">—</div>
+            <div id="pageUrl" class="page-url">—</div>
+          </div>
+        </div>
+
+        <div class="quick-actions" aria-label="Быстрая загрузка">
+          <button id="btnBest" class="btn primary action-btn" type="button" disabled>
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v11" /><path d="m7.5 10 4.5 4.5 4.5-4.5" /><path d="M5 20h14" /></svg>
+            </span>
+            <span class="action-copy"><strong>Скачать видео</strong><small>Лучшее качество</small></span>
           </button>
-          <button id="btnOpenSetup" class="btn ghost" type="button">
-            Мастер установки
+          <button id="btnAudio" class="btn secondary action-btn" type="button" disabled>
+            <span class="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
+            </span>
+            <span class="action-copy"><strong>Только аудио</strong><small>MP3 · 192 kbps</small></span>
           </button>
         </div>
-        <button id="btnSaveSettings" class="btn primary" type="button">
-          Сохранить настройки
+
+        <button id="btnInfo" class="quality-button" type="button" disabled>
+          <span>Выбрать качество вручную</span><span aria-hidden="true">→</span>
         </button>
-      </details>
-    </section>
+        <div id="autoHint" class="inline-hint" role="status" aria-live="polite">
+          Проверяю страницу…
+        </div>
+        <div id="meta" class="media-meta hidden">
+          <div id="videoTitle" class="video-title"></div>
+          <div id="videoMeta" class="muted"></div>
+        </div>
+      </section>
+
+      <section id="errorBox" class="error hidden" role="alert">
+        <div class="error-head"><span aria-hidden="true">!</span><div id="errorSummary"></div></div>
+        <details id="errorDetailsWrap" class="hidden">
+          <summary>Технические подробности</summary>
+          <pre id="errorDetails"></pre>
+        </details>
+      </section>
+
+      <section id="progressSection" class="card task-card hidden" aria-live="polite">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Активная загрузка</div>
+            <div id="progressText" class="task-title">Создаю задачу…</div>
+          </div>
+          <span id="progressState" class="task-state">В очереди</span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-label="Прогресс загрузки">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div class="task-footer">
+          <div id="progressDetail" class="muted small"></div>
+          <button id="btnCancel" class="linkish danger" type="button">Отменить</button>
+        </div>
+      </section>
+
+      <section id="formatsSection" class="card hidden">
+        <div class="section-head compact-head">
+          <div>
+            <div class="eyebrow">Качество</div>
+            <div class="section-title">Доступные форматы</div>
+          </div>
+          <span class="muted small">видео и аудио</span>
+        </div>
+        <div id="formats" class="formats"></div>
+      </section>
+
+      <section class="card history-card">
+        <div class="section-head compact-head">
+          <div>
+            <div class="eyebrow">Очередь</div>
+            <div class="section-title">Последние загрузки</div>
+          </div>
+          <button id="btnRefreshJobs" class="icon-button" type="button" title="Обновить" aria-label="Обновить список">↻</button>
+        </div>
+        <div id="jobs" class="jobs"><div class="empty-state">Здесь появятся загруженные файлы</div></div>
+        <div class="history-actions">
+          <button id="btnOpenDownloads" class="btn secondary compact" type="button">Открыть папку</button>
+          <button id="btnClearHistory" class="btn ghost compact" type="button">Очистить</button>
+        </div>
+      </section>
+
+      <section class="card settings">
+        <details>
+          <summary>
+            <span><span class="settings-icon" aria-hidden="true">⚙</span> Настройки</span>
+            <span class="summary-arrow" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="settings-body">
+            <div class="settings-group">
+              <div class="group-title">Доступ к сайтам</div>
+              <label class="field">
+                <span>Cookies для закрытых видео</span>
+                <select id="cookieModeInput">
+                  <option value="off">Не использовать</option>
+                  <option value="social">Только социальные сети</option>
+                  <option value="current">Текущий сайт</option>
+                </select>
+              </label>
+              <p class="field-help">Доступ запрашивается только после сохранения настройки.</p>
+              <label class="check">
+                <input id="fabInput" type="checkbox" />
+                <span><strong>Кнопки поверх сайта</strong><small>Быстрая загрузка без открытия popup</small></span>
+              </label>
+              <div class="button-row">
+                <button id="btnPageAccess" class="btn secondary compact" type="button">Разрешить на сайтах</button>
+                <button id="btnResetFab" class="btn ghost compact" type="button">Сбросить позицию</button>
+              </div>
+              <label class="check">
+                <input id="autoFetchInput" type="checkbox" />
+                <span><strong>Сразу искать форматы</strong><small>Может занять несколько секунд</small></span>
+              </label>
+            </div>
+
+            <div class="settings-group">
+              <div class="group-title">Сохранение</div>
+              <label class="field">
+                <span>Куда сохранять</span>
+                <select id="saveModeInput">
+                  <option value="fixed">Всегда в выбранную папку</option>
+                  <option value="ask">Спрашивать перед загрузкой</option>
+                </select>
+              </label>
+              <div id="downloadDirPath" class="path-box">—</div>
+              <button id="btnPickFolder" class="btn secondary compact full" type="button">Выбрать папку</button>
+            </div>
+
+            <div class="settings-group diagnostics">
+              <div class="group-title">Диагностика Companion</div>
+              <div class="diagnostic-row"><span>Запущен из</span><code id="companionPathText">—</code></div>
+              <div id="versionsText" class="field-help">Версии: —</div>
+              <div class="button-row">
+                <button id="btnUpdateEngine" class="btn secondary compact" type="button">Обновить yt-dlp</button>
+                <button id="btnOpenSetup" class="btn ghost compact" type="button">Мастер установки</button>
+              </div>
+            </div>
+
+            <button id="btnSaveSettings" class="btn primary full" type="button">Сохранить настройки</button>
+          </div>
+        </details>
+      </section>
+    </main>
 
     <footer class="footer">
-      <span>Extension v<span id="version">0.5.0</span></span>
-      <span class="muted">local · open source</span>
+      <span>FDFN <span id="version">0.5.0</span></span>
+      <span>local-first · open source</span>
     </footer>
 
     <script type="module" src="popup.js"></script>

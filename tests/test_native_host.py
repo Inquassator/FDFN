@@ -34,6 +34,7 @@ class NativeHostTests(unittest.TestCase):
         self.assertTrue(response["ok"])
         self.assertEqual(response["result"]["protocolVersion"], 1)
         self.assertIn("companionVersion", response["result"])
+        self.assertTrue(Path(response["result"]["companionPath"]).is_file())
 
 
 if __name__ == "__main__":

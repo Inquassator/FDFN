@@ -9,6 +9,7 @@ import {
 
 const CONTENT_SCRIPT_ID = "fdfn-page-controls";
 const WATCH_ALARM = "fdfn-job-watch";
+let pageButtonSyncQueue = Promise.resolve();
 
 async function getSettings() {
   const stored = await chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS));
@@ -97,7 +98,7 @@ async function permittedFabOrigins() {
   return FAB_ORIGINS.filter((_origin, index) => checks[index]);
 }
 
-async function syncPageButton() {
+async function reconcilePageButton() {
   const settings = await getSettings();
   const matches = await permittedFabOrigins();
   const existing = await chrome.scripting.getRegisteredContentScripts({
@@ -127,6 +128,12 @@ async function syncPageButton() {
     permitted: matches.length === FAB_ORIGINS.length,
     matches,
   };
+}
+
+function syncPageButton() {
+  const next = pageButtonSyncQueue.catch(() => {}).then(reconcilePageButton);
+  pageButtonSyncQueue = next;
+  return next;
 }
 
 async function collectCookieBundle(pageUrl, mode) {
